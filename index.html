@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>WebDev Topics</title>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;800&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0a0a0f;
+      --card: #111118;
+      --border: #1e1e2e;
+      --accent-html: #e44d26;
+      --accent-css: #264de4;
+      --accent-bs: #7952b3;
+      --accent-js: #f7df1e;
+      --text: #e8e8f0;
+      --muted: #6b6b88;
+      --mono: 'Space Mono', monospace;
+      --sans: 'Syne', sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ── NOISE OVERLAY ── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 0;
+      opacity: .45;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1rem 2.5rem;
+      background: rgba(10,10,15,.85);
+      backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .logo {
+      font-family: var(--mono);
+      font-size: 1.1rem;
+      letter-spacing: -.02em;
+      color: var(--text);
+    }
+    .logo span { color: var(--accent-js); }
+
+    .nav-tabs {
+      display: flex;
+      gap: .5rem;
+      list-style: none;
+    }
+
+    .nav-tabs li a {
+      text-decoration: none;
+      font-family: var(--mono);
+      font-size: .72rem;
+      letter-spacing: .08em;
+      padding: .35rem .9rem;
+      border-radius: 4px;
+      border: 1px solid transparent;
+      transition: all .2s;
+      color: var(--muted);
+    }
+    .nav-tabs li a:hover, .nav-tabs li a.active {
+      color: var(--text);
+      border-color: var(--border);
+      background: var(--card);
+    }
+    .nav-tabs li a[data-tab="html"]:hover  { color: var(--accent-html); border-color: var(--accent-html); }
+    .nav-tabs li a[data-tab="css"]:hover   { color: var(--accent-css);  border-color: var(--accent-css);  }
+    .nav-tabs li a[data-tab="bs"]:hover    { color: var(--accent-bs);   border-color: var(--accent-bs);   }
+    .nav-tabs li a[data-tab="js"]:hover    { color: var(--accent-js);   border-color: var(--accent-js);   }
+
+    /* ── HERO ── */
+    .hero {
+      position: relative;
+      text-align: center;
+      padding: 6rem 2rem 4rem;
+      z-index: 1;
+    }
+
+    .hero-eyebrow {
+      font-family: var(--mono);
+      font-size: .7rem;
+      letter-spacing: .2em;
+      color: var(--muted);
+      text-transform: uppercase;
+      margin-bottom: 1.2rem;
+    }
+
+    .hero h1 {
+      font-size: clamp(2.8rem, 7vw, 5.5rem);
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: -.04em;
+    }
+
+    .hero h1 .w-html { color: var(--accent-html); }
+    .hero h1 .w-css  { color: var(--accent-css);  }
+    .hero h1 .w-bs   { color: var(--accent-bs);   }
+    .hero h1 .w-js   { color: var(--accent-js);   }
+
+    .hero-sub {
+      margin-top: 1.5rem;
+      color: var(--muted);
+      font-size: .95rem;
+      font-family: var(--mono);
+      letter-spacing: .02em;
+    }
+
+    .pill-row {
+      display: flex;
+      gap: .6rem;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-top: 2rem;
+    }
+
+    .pill {
+      font-family: var(--mono);
+      font-size: .65rem;
+      letter-spacing: .1em;
+      padding: .3rem .8rem;
+      border-radius: 999px;
+      border: 1px solid;
+      cursor: pointer;
+      transition: all .2s;
+    }
+    .pill-html { border-color: var(--accent-html); color: var(--accent-html); }
+    .pill-html:hover { background: var(--accent-html); color: #fff; }
+    .pill-css  { border-color: var(--accent-css);  color: var(--accent-css);  }
+    .pill-css:hover  { background: var(--accent-css);  color: #fff; }
+    .pill-bs   { border-color: var(--accent-bs);   color: var(--accent-bs);   }
+    .pill-bs:hover   { background: var(--accent-bs);   color: #fff; }
+    .pill-js   { border-color: var(--accent-js);   color: #000; }
+    .pill-js:hover   { background: var(--accent-js);   color: #000; }
+
+    /* ── SEARCH ── */
+    .search-wrap {
+      max-width: 500px;
+      margin: 2.5rem auto 0;
+      position: relative;
+    }
+    .search-wrap input {
+      width: 100%;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: .8rem;
+      padding: .75rem 1rem .75rem 2.8rem;
+      border-radius: 8px;
+      outline: none;
+      transition: border-color .2s;
+    }
+    .search-wrap input:focus { border-color: var(--accent-js); }
+    .search-wrap input::placeholder { color: var(--muted); }
+    .search-icon {
+      position: absolute;
+      left: .9rem;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+      font-size: .9rem;
+    }
+
+    /* ── SECTION AREA ── */
+    .sections {
+      position: relative;
+      z-index: 1;
+      max-width: 1300px;
+      margin: 0 auto;
+      padding: 2rem 2rem 6rem;
+    }
+
+    .section-block {
+      display: none;
+      animation: fadeUp .4s ease both;
+    }
+    .section-block.active { display: block; }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 2rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .section-icon {
+      font-size: 2rem;
+      width: 56px;
+      height: 56px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      font-family: var(--mono);
+      font-weight: 700;
+      font-size: 1.1rem;
+      flex-shrink: 0;
+    }
+    .icon-html { background: rgba(228,77,38,.15);  color: var(--accent-html); border: 1px solid rgba(228,77,38,.3); }
+    .icon-css  { background: rgba(38,77,228,.15);  color: var(--accent-css);  border: 1px solid rgba(38,77,228,.3); }
+    .icon-bs   { background: rgba(121,82,179,.15); color: var(--accent-bs);   border: 1px solid rgba(121,82,179,.3); }
+    .icon-js   { background: rgba(247,223,30,.1);  color: var(--accent-js);   border: 1px solid rgba(247,223,30,.25); }
+
+    .section-title { font-size: 1.8rem; font-weight: 800; letter-spacing: -.03em; }
+
+    .topic-count {
+      font-family: var(--mono);
+      font-size: .65rem;
+      letter-spacing: .1em;
+      color: var(--muted);
+      margin-left: auto;
+    }
+
+    /* ── TOPICS GRID ── */
+    .topics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 1px;
+      background: var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .topic-card {
+      background: var(--card);
+      padding: 1.2rem 1.4rem;
+      cursor: pointer;
+      transition: background .15s;
+      display: flex;
+      align-items: center;
+      gap: .8rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .topic-card::before {
+      content: '';
+      position: absolute;
+      left: 0; top: 0; bottom: 0;
+      width: 3px;
+      opacity: 0;
+      transition: opacity .2s;
+    }
+
+    .html-card::before  { background: var(--accent-html); }
+    .css-card::before   { background: var(--accent-css);  }
+    .bs-card::before    { background: var(--accent-bs);   }
+    .js-card::before    { background: var(--accent-js);   }
+
+    .topic-card:hover { background: #16161f; }
+    .topic-card:hover::before { opacity: 1; }
+
+    .topic-num {
+      font-family: var(--mono);
+      font-size: .6rem;
+      color: var(--muted);
+      min-width: 22px;
+    }
+
+    .topic-name {
+      font-size: .88rem;
+      font-weight: 600;
+      flex: 1;
+      letter-spacing: -.01em;
+    }
+
+    .topic-tag {
+      font-family: var(--mono);
+      font-size: .55rem;
+      padding: .15rem .45rem;
+      border-radius: 4px;
+      letter-spacing: .06em;
+    }
+    .tag-basic    { background: rgba(100,200,100,.1); color: #6ec87a; }
+    .tag-inter    { background: rgba(100,150,255,.1); color: #7ab0ff; }
+    .tag-advanced { background: rgba(255,100,100,.1); color: #ff8080; }
+
+    /* hidden by search */
+    .topic-card.hidden { display: none; }
+
+    /* ── OVERVIEW CARDS ── */
+    .overview-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1rem;
+      margin-bottom: 3rem;
+    }
+
+    .overview-card {
+      border-radius: 12px;
+      padding: 2rem 1.6rem;
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: transform .2s, border-color .2s;
+      position: relative;
+      overflow: hidden;
+      background: var(--card);
+    }
+
+    .overview-card:hover { transform: translateY(-4px); }
+    .ov-html:hover { border-color: var(--accent-html); }
+    .ov-css:hover  { border-color: var(--accent-css); }
+    .ov-bs:hover   { border-color: var(--accent-bs); }
+    .ov-js:hover   { border-color: var(--accent-js); }
+
+    .ov-label {
+      font-family: var(--mono);
+      font-size: 2rem;
+      font-weight: 700;
+      margin-bottom: .5rem;
+    }
+    .ov-html .ov-label { color: var(--accent-html); }
+    .ov-css  .ov-label { color: var(--accent-css); }
+    .ov-bs   .ov-label { color: var(--accent-bs); }
+    .ov-js   .ov-label { color: var(--accent-js); }
+
+    .ov-name { font-size: 1.1rem; font-weight: 700; margin-bottom: .3rem; }
+    .ov-count { font-family: var(--mono); font-size: .7rem; color: var(--muted); }
+
+    .ov-bar {
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 3px;
+      opacity: .5;
+    }
+    .ov-html .ov-bar { background: var(--accent-html); }
+    .ov-css  .ov-bar { background: var(--accent-css); }
+    .ov-bs   .ov-bar { background: var(--accent-bs); }
+    .ov-js   .ov-bar { background: var(--accent-js); }
+
+    .no-results {
+      text-align: center;
+      padding: 4rem;
+      font-family: var(--mono);
+      color: var(--muted);
+      font-size: .85rem;
+      display: none;
+    }
+
+    /* ── PROGRESS BAR ── */
+    .progress-wrap {
+      margin-bottom: 1.5rem;
+    }
+    .progress-label {
+      font-family: var(--mono);
+      font-size: .65rem;
+      color: var(--muted);
+      letter-spacing: .1em;
+      margin-bottom: .5rem;
+    }
+    .progress-bar {
+      height: 4px;
+      border-radius: 99px;
+      background: var(--border);
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      border-radius: 99px;
+      width: 0;
+      transition: width 1s ease;
+    }
+    .fill-html { background: var(--accent-html); }
+    .fill-css  { background: var(--accent-css);  }
+    .fill-bs   { background: var(--accent-bs);   }
+    .fill-js   { background: var(--accent-js);   }
+
+    @media (max-width: 640px) {
+      nav { padding: 1rem; }
+      .nav-tabs li a { padding: .3rem .6rem; font-size: .62rem; }
+      .hero { padding: 4rem 1rem 2.5rem; }
+      .sections { padding: 1.5rem 1rem 4rem; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="logo">&lt;<span>dev</span>/&gt;</div>
+  <ul class="nav-tabs">
+    <li><a href="#" data-tab="all"  class="active">ALL</a></li>
+    <li><a href="#" data-tab="html">HTML</a></li>
+    <li><a href="#" data-tab="css" >CSS</a></li>
+    <li><a href="#" data-tab="bs"  >BOOTSTRAP</a></li>
+    <li><a href="#" data-tab="js"  >JAVASCRIPT</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <p class="hero-eyebrow">// frontend development topics</p>
+  <h1>
+    <span class="w-html">HTML</span> · <span class="w-css">CSS</span><br>
+    <span class="w-bs">Bootstrap</span> · <span class="w-js">JS</span>
+  </h1>
+  <p class="hero-sub">// all the topics you need to become frontend-ready</p>
+  <div class="pill-row">
+    <span class="pill pill-html" onclick="switchTab('html')">HTML</span>
+    <span class="pill pill-css"  onclick="switchTab('css')">CSS</span>
+    <span class="pill pill-bs"   onclick="switchTab('bs')">Bootstrap</span>
+    <span class="pill pill-js"   onclick="switchTab('js')">JavaScript</span>
+  </div>
+  <div class="search-wrap">
+    <span class="search-icon">⌕</span>
+    <input type="text" id="searchInput" placeholder="Search any topic..." oninput="searchTopics(this.value)" />
+  </div>
+</section>
+
+<!-- SECTIONS -->
+<div class="sections">
+
+  <!-- ALL OVERVIEW -->
+  <div class="section-block active" id="tab-all">
+    <div class="overview-grid">
+      <div class="overview-card ov-html" onclick="switchTab('html')">
+        <div class="ov-label">HTML</div>
+        <div class="ov-name">HyperText Markup Language</div>
+        <div class="ov-count">32 topics · Structure of the Web</div>
+        <div class="ov-bar"></div>
+      </div>
+      <div class="overview-card ov-css" onclick="switchTab('css')">
+        <div class="ov-label">CSS</div>
+        <div class="ov-name">Cascading Style Sheets</div>
+        <div class="ov-count">38 topics · Style & Layout</div>
+        <div class="ov-bar"></div>
+      </div>
+      <div class="overview-card ov-bs" onclick="switchTab('bs')">
+        <div class="ov-label">BS</div>
+        <div class="ov-name">Bootstrap 5 Framework</div>
+        <div class="ov-count">28 topics · Rapid UI Building</div>
+        <div class="ov-bar"></div>
+      </div>
+      <div class="overview-card ov-js" onclick="switchTab('js')">
+        <div class="ov-label">JS</div>
+        <div class="ov-name">JavaScript</div>
+        <div class="ov-count">45 topics · Logic & Interactivity</div>
+        <div class="ov-bar"></div>
+      </div>
+    </div>
+    <p style="text-align:center;font-family:var(--mono);font-size:.7rem;color:var(--muted);">↑ click a card or use nav tabs to explore topics</p>
+  </div>
+
+  <!-- HTML -->
+  <div class="section-block" id="tab-html">
+    <div class="section-header">
+      <div class="section-icon icon-html">HTML</div>
+      <div>
+        <div class="section-title" style="color:var(--accent-html)">HTML</div>
+        <div style="font-family:var(--mono);font-size:.65rem;color:var(--muted);">HyperText Markup Language</div>
+      </div>
+      <div class="topic-count">32 TOPICS</div>
+    </div>
+    <div class="progress-wrap">
+      <div class="progress-label">TOPIC COVERAGE</div>
+      <div class="progress-bar"><div class="progress-fill fill-html" data-width="100"></div></div>
+    </div>
+    <div class="topics-grid" id="html-grid">
+      <!-- JS fills this -->
+    </div>
+    <div class="no-results" id="html-no">No topics match your search.</div>
+  </div>
+
+  <!-- CSS -->
+  <div class="section-block" id="tab-css">
+    <div class="section-header">
+      <div class="section-icon icon-css">CSS</div>
+      <div>
+        <div class="section-title" style="color:var(--accent-css)">CSS</div>
+        <div style="font-family:var(--mono);font-size:.65rem;color:var(--muted);">Cascading Style Sheets</div>
+      </div>
+      <div class="topic-count">38 TOPICS</div>
+    </div>
+    <div class="progress-wrap">
+      <div class="progress-label">TOPIC COVERAGE</div>
+      <div class="progress-bar"><div class="progress-fill fill-css" data-width="100"></div></div>
+    </div>
+    <div class="topics-grid" id="css-grid"></div>
+    <div class="no-results" id="css-no">No topics match your search.</div>
+  </div>
+
+  <!-- BOOTSTRAP -->
+  <div class="section-block" id="tab-bs">
+    <div class="section-header">
+      <div class="section-icon icon-bs">BS</div>
+      <div>
+        <div class="section-title" style="color:var(--accent-bs)">Bootstrap 5</div>
+        <div style="font-family:var(--mono);font-size:.65rem;color:var(--muted);">Frontend Framework</div>
+      </div>
+      <div class="topic-count">28 TOPICS</div>
+    </div>
+    <div class="progress-wrap">
+      <div class="progress-label">TOPIC COVERAGE</div>
+      <div class="progress-bar"><div class="progress-fill fill-bs" data-width="100"></div></div>
+    </div>
+    <div class="topics-grid" id="bs-grid"></div>
+    <div class="no-results" id="bs-no">No topics match your search.</div>
+  </div>
+
+  <!-- JS -->
+  <div class="section-block" id="tab-js">
+    <div class="section-header">
+      <div class="section-icon icon-js">JS</div>
+      <div>
+        <div class="section-title" style="color:var(--accent-js)">JavaScript</div>
+        <div style="font-family:var(--mono);font-size:.65rem;color:var(--muted);">ECMAScript / Vanilla JS</div>
+      </div>
+      <div class="topic-count">45 TOPICS</div>
+    </div>
+    <div class="progress-wrap">
+      <div class="progress-label">TOPIC COVERAGE</div>
+      <div class="progress-bar"><div class="progress-fill fill-js" data-width="100"></div></div>
+    </div>
+    <div class="topics-grid" id="js-grid"></div>
+    <div class="no-results" id="js-no">No topics match your search.</div>
+  </div>
+
+</div>
+
+<script>
+const DATA = {
+  html: [
+    { name: "Introduction to HTML",          level: "basic"    },
+    { name: "HTML Document Structure",        level: "basic"    },
+    { name: "DOCTYPE Declaration",            level: "basic"    },
+    { name: "Head & Meta Tags",               level: "basic"    },
+    { name: "Headings (h1–h6)",               level: "basic"    },
+    { name: "Paragraphs & Line Breaks",       level: "basic"    },
+    { name: "Text Formatting Tags",           level: "basic"    },
+    { name: "Anchor Tags & Hyperlinks",       level: "basic"    },
+    { name: "Images & Alt Attribute",         level: "basic"    },
+    { name: "Ordered & Unordered Lists",      level: "basic"    },
+    { name: "Description Lists",              level: "basic"    },
+    { name: "Tables",                         level: "inter"    },
+    { name: "Table – colspan & rowspan",      level: "inter"    },
+    { name: "HTML Forms",                     level: "inter"    },
+    { name: "Input Types",                    level: "inter"    },
+    { name: "Form Validation Attributes",     level: "inter"    },
+    { name: "Select & Option Tags",           level: "inter"    },
+    { name: "Textarea & Button",              level: "inter"    },
+    { name: "Div & Span",                     level: "basic"    },
+    { name: "Semantic HTML5 Tags",            level: "inter"    },
+    { name: "Header, Footer, Nav, Main",      level: "inter"    },
+    { name: "Article, Section, Aside",        level: "inter"    },
+    { name: "Iframes",                        level: "inter"    },
+    { name: "Audio & Video Tags",             level: "inter"    },
+    { name: "HTML Entities",                  level: "basic"    },
+    { name: "Global Attributes",              level: "inter"    },
+    { name: "Data Attributes",                level: "inter"    },
+    { name: "HTML5 Canvas",                   level: "advanced" },
+    { name: "HTML5 SVG",                      level: "advanced" },
+    { name: "Accessibility (ARIA Roles)",     level: "advanced" },
+    { name: "SEO Meta Tags",                  level: "advanced" },
+    { name: "Responsive Meta Viewport",       level: "inter"    },
+  ],
+  css: [
+    { name: "Introduction to CSS",            level: "basic"    },
+    { name: "CSS Selectors",                  level: "basic"    },
+    { name: "Inline, Internal, External CSS", level: "basic"    },
+    { name: "Colors & Backgrounds",           level: "basic"    },
+    { name: "Typography & Fonts",             level: "basic"    },
+    { name: "Google Fonts",                   level: "basic"    },
+    { name: "Box Model",                      level: "basic"    },
+    { name: "Margin & Padding",               level: "basic"    },
+    { name: "Border & Outline",               level: "basic"    },
+    { name: "Width & Height",                 level: "basic"    },
+    { name: "Display Property",               level: "basic"    },
+    { name: "Position Property",              level: "inter"    },
+    { name: "Float & Clear",                  level: "inter"    },
+    { name: "Overflow",                       level: "inter"    },
+    { name: "Z-index & Stacking Context",     level: "inter"    },
+    { name: "Flexbox",                        level: "inter"    },
+    { name: "Flexbox – Align & Justify",      level: "inter"    },
+    { name: "CSS Grid",                       level: "inter"    },
+    { name: "Grid – Template Areas",          level: "inter"    },
+    { name: "Pseudo-classes",                 level: "inter"    },
+    { name: "Pseudo-elements",                level: "inter"    },
+    { name: "CSS Variables (Custom Props)",   level: "inter"    },
+    { name: "Media Queries",                  level: "inter"    },
+    { name: "Responsive Design",              level: "inter"    },
+    { name: "CSS Units (px, %, em, rem, vw)", level: "inter"    },
+    { name: "Transitions",                    level: "inter"    },
+    { name: "Animations & Keyframes",         level: "advanced" },
+    { name: "Transform (2D & 3D)",            level: "advanced" },
+    { name: "CSS Filters",                    level: "advanced" },
+    { name: "Clip-path & Masking",            level: "advanced" },
+    { name: "CSS Specificity & Cascade",      level: "advanced" },
+    { name: "CSS Preprocessors (SCSS/SASS)",  level: "advanced" },
+    { name: "CSS BEM Methodology",            level: "advanced" },
+    { name: "Dark Mode with CSS",             level: "advanced" },
+    { name: "Scroll Snap",                    level: "advanced" },
+    { name: "Aspect Ratio",                   level: "inter"    },
+    { name: "CSS Logical Properties",         level: "advanced" },
+    { name: "CSS Container Queries",          level: "advanced" },
+  ],
+  bs: [
+    { name: "Introduction to Bootstrap 5",   level: "basic"    },
+    { name: "CDN Setup & Installation",       level: "basic"    },
+    { name: "Bootstrap Grid System",          level: "basic"    },
+    { name: "Containers (fluid, sm, xl)",     level: "basic"    },
+    { name: "Rows & Columns",                 level: "basic"    },
+    { name: "Responsive Breakpoints",         level: "inter"    },
+    { name: "Typography Utilities",           level: "basic"    },
+    { name: "Color & Background Utilities",   level: "basic"    },
+    { name: "Spacing Utilities (m, p)",       level: "basic"    },
+    { name: "Flexbox Utilities",              level: "inter"    },
+    { name: "Display Utilities",              level: "inter"    },
+    { name: "Buttons & Button Groups",        level: "basic"    },
+    { name: "Navbar Component",               level: "inter"    },
+    { name: "Cards Component",                level: "inter"    },
+    { name: "Modal Component",                level: "inter"    },
+    { name: "Accordion Component",            level: "inter"    },
+    { name: "Carousel / Slider",              level: "inter"    },
+    { name: "Tabs & Pills",                   level: "inter"    },
+    { name: "Offcanvas",                      level: "inter"    },
+    { name: "Collapse",                       level: "inter"    },
+    { name: "Alerts & Toasts",                level: "basic"    },
+    { name: "Badges & Progress Bars",         level: "basic"    },
+    { name: "Forms & Input Groups",           level: "inter"    },
+    { name: "Form Validation",                level: "inter"    },
+    { name: "Pagination",                     level: "inter"    },
+    { name: "Breadcrumbs & List Groups",      level: "inter"    },
+    { name: "Tables (striped, hover)",        level: "inter"    },
+    { name: "Bootstrap Icons",                level: "advanced" },
+  ],
+  js: [
+    { name: "Introduction to JavaScript",     level: "basic"    },
+    { name: "Variables – var, let, const",    level: "basic"    },
+    { name: "Data Types",                     level: "basic"    },
+    { name: "Type Conversion & Coercion",     level: "basic"    },
+    { name: "Operators",                      level: "basic"    },
+    { name: "Conditional Statements",         level: "basic"    },
+    { name: "Switch Statement",               level: "basic"    },
+    { name: "Loops – for, while, do-while",   level: "basic"    },
+    { name: "for...of & for...in",            level: "inter"    },
+    { name: "Functions",                      level: "basic"    },
+    { name: "Arrow Functions",                level: "inter"    },
+    { name: "Scope – Global, Local, Block",   level: "inter"    },
+    { name: "Hoisting",                       level: "inter"    },
+    { name: "Closures",                       level: "inter"    },
+    { name: "Arrays & Array Methods",         level: "inter"    },
+    { name: "map, filter, reduce",            level: "inter"    },
+    { name: "Spread & Rest Operator",         level: "inter"    },
+    { name: "Destructuring",                  level: "inter"    },
+    { name: "Objects",                        level: "inter"    },
+    { name: "Object Methods",                 level: "inter"    },
+    { name: "this Keyword",                   level: "inter"    },
+    { name: "Prototype & Inheritance",        level: "advanced" },
+    { name: "Classes (ES6)",                  level: "advanced" },
+    { name: "Template Literals",              level: "inter"    },
+    { name: "Ternary Operator",               level: "basic"    },
+    { name: "Short-circuit Evaluation",       level: "inter"    },
+    { name: "DOM Selection",                  level: "inter"    },
+    { name: "DOM Manipulation",               level: "inter"    },
+    { name: "Event Listeners",                level: "inter"    },
+    { name: "Event Bubbling & Delegation",    level: "advanced" },
+    { name: "Forms & Form Events",            level: "inter"    },
+    { name: "localStorage & sessionStorage",  level: "inter"    },
+    { name: "JSON – parse & stringify",       level: "inter"    },
+    { name: "Fetch API",                      level: "advanced" },
+    { name: "Promises",                       level: "advanced" },
+    { name: "async / await",                  level: "advanced" },
+    { name: "Error Handling – try/catch",     level: "advanced" },
+    { name: "Modules – import/export",        level: "advanced" },
+    { name: "Regular Expressions",            level: "advanced" },
+    { name: "SetTimeout & SetInterval",       level: "inter"    },
+    { name: "Date & Math Objects",            level: "inter"    },
+    { name: "Callback Functions",             level: "inter"    },
+    { name: "Higher-Order Functions",         level: "advanced" },
+    { name: "Optional Chaining (?.) ",        level: "advanced" },
+    { name: "Nullish Coalescing (??)",        level: "advanced" },
+  ]
+};
+
+function levelTag(level) {
+  const map = { basic: 'BASIC', inter: 'INTER', advanced: 'ADV' };
+  return `<span class="topic-tag tag-${level}">${map[level]}</span>`;
+}
+
+function buildGrid(id, topics, cssClass) {
+  const grid = document.getElementById(id);
+  grid.innerHTML = topics.map((t, i) =>
+    `<div class="topic-card ${cssClass}" data-name="${t.name.toLowerCase()}">
+       <span class="topic-num">${String(i+1).padStart(2,'0')}</span>
+       <span class="topic-name">${t.name}</span>
+       ${levelTag(t.level)}
+     </div>`
+  ).join('');
+}
+
+buildGrid('html-grid', DATA.html, 'html-card');
+buildGrid('css-grid',  DATA.css,  'css-card');
+buildGrid('bs-grid',   DATA.bs,   'bs-card');
+buildGrid('js-grid',   DATA.js,   'js-card');
+
+// ── TAB SWITCHING ──
+let currentTab = 'all';
+
+function switchTab(tab) {
+  currentTab = tab;
+  document.querySelectorAll('.section-block').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-'+tab).classList.add('active');
+
+  document.querySelectorAll('.nav-tabs a').forEach(a => {
+    a.classList.toggle('active', a.dataset.tab === tab);
+  });
+
+  // animate progress bars
+  setTimeout(() => {
+    document.querySelectorAll('.progress-fill').forEach(f => {
+      f.style.width = f.dataset.width + '%';
+    });
+  }, 100);
+
+  // clear search
+  document.getElementById('searchInput').value = '';
+  searchTopics('');
+}
+
+document.querySelectorAll('.nav-tabs a').forEach(a => {
+  a.addEventListener('click', e => {
+    e.preventDefault();
+    switchTab(a.dataset.tab);
+  });
+});
+
+// ── SEARCH ──
+function searchTopics(q) {
+  q = q.toLowerCase().trim();
+  ['html','css','bs','js'].forEach(lang => {
+    const cards = document.querySelectorAll(`#${lang}-grid .topic-card`);
+    let visible = 0;
+    cards.forEach(c => {
+      const match = c.dataset.name.includes(q);
+      c.classList.toggle('hidden', !match);
+      if (match) visible++;
+    });
+    const noRes = document.getElementById(lang+'-no');
+    if (noRes) noRes.style.display = visible === 0 ? 'block' : 'none';
+  });
+
+  // if searching from 'all' tab, switch to first matching lang
+  if (q && currentTab === 'all') {
+    for (const lang of ['html','css','bs','js']) {
+      const visible = [...document.querySelectorAll(`#${lang}-grid .topic-card`)].some(c => !c.classList.contains('hidden'));
+      if (visible) { switchTab(lang); break; }
+    }
+  }
+}
+</script>
+</body>
+</html>
